@@ -1,0 +1,17 @@
+sentence_type,sentence_id,plurality_type,reading_type,sentence,image_link
+target,1_SG_U,sg,u,На картинке есть круг. Он синий,1_U.PNG
+target,1_PL_U,pl,u,На картинке есть круги. Они синие,1_U.PNG
+target,2_SG_U,sg,u,На картинке есть треугольник. Он зелёный,2_U.PNG
+target,2_PL_U,pl,u,На картинке есть треугольники. Они зелёные,2_U.PNG
+target,3_SG_U,sg,u,На картинке есть квадрат. Он красный,3_U.PNG
+target,3_PL_U,pl,u,На картинке есть квадраты. Они красные,3_U.PNG
+target,4_SG_U,sg,u,На картинке есть квадрат. Он чёрный,4_U.PNG
+target,4_PL_U,pl,u,На картинке есть квадраты. Они чёрные,4_U.PNG
+target,1_SG_E,sg,e,На картинке есть круг. Он синий,1_E.PNG
+target,1_PL_E,pl,e,На картинке есть круги. Они синие,1_E.PNG
+target,2_SG_E,sg,e,На картинке есть треугольник. Он зелёный,2_E.PNG
+target,2_PL_E,pl,e,На картинке есть треугольники. Они зелёные,2_E.PNG
+target,3_SG_E,sg,e,На картинке есть квадрат. Он красный,3_E.PNG
+target,3_PL_E,pl,e,На картинке есть квадраты. Они красные,3_E.PNG
+target,4_SG_E,sg,e,На картинке есть квадрат. Он чёрный,4_E.PNG
+target,4_PL_E,pl,e,На картинке есть квадраты. Они чёрные,4_E.PNG
