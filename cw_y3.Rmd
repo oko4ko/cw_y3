@@ -1,0 +1,164 @@
+---
+title: "R Notebook"
+output: html_notebook
+---
+
+```{r}
+require(tidyverse)
+require(emmeans)
+require(lme4)
+require(ordinal)
+```
+```{r}
+judgments <- read_csv("judgments.csv", col_types = cols(.default = "c", value = "i"))
+summary(judgments)
+```
+```{r}
+judgments <- judgments %>% drop_na(value)
+```
+
+```{r}
+judgments %>% 
+  group_by(plurality_type, reading_type) %>% 
+  summarize(
+    value_M = round(mean(value), 2),
+    value_SD = round(sd(value), 2),
+    value_SE = round(sd(value) / sqrt(n()), 2)
+  )
+```
+
+```{r}
+judgments <- judgments %>% 
+  mutate(
+    plurality_type = as.factor(plurality_type),
+    reading_type = as.factor(reading_type),
+    participant_id = as.factor(participant_id),
+    value = as.factor(value)
+  )
+```
+
+```{r}
+judgments <- judgments %>% mutate(plurality_type = relevel(plurality_type, ref = "sg"), reading_type = relevel(reading_type, ref = 'e'))
+```
+
+```{r}
+model_interaction <- clmm(
+  value ~ plurality_type * reading_type + (1 | participant_id),
+  data = judgments
+)
+
+summary(model_interaction)
+```
+
+```{r}
+model_add <- clmm(
+  value ~ plurality_type + reading_type + (1 | participant_id),
+  data = judgments
+)
+
+summary(model_add)
+```
+
+```{r}
+anova(model_interaction, model_add)
+```
+```{r}
+plottable <- judgments %>%
+  group_by(plurality_type, reading_type) %>%
+  summarize(
+	value_m = mean(value),
+	value_sd = sd(value),
+	value_se = sd(value) / sqrt(n())
+  ) %>%
+  unite("condition", plurality_type:reading_type, sep = ".", remove = FALSE)
+
+```
+```{r}
+ggplot(plottable, aes(x = condition, y = value_m, fill = plurality_type)) +
+  geom_bar(stat = "identity", width=0.5) +
+  scale_fill_manual(values = c("darkorange", "steelblue")) +
+  geom_errorbar(
+  	aes(ymin = value_m - value_se, ymax = value_m + value_se),
+  	width = .25
+	) +
+  coord_cartesian(ylim = c(1, 7)) +
+  scale_y_continuous(expand = c(0, 0)) +
+  scale_x_discrete(limits = c("sg.e", "sg.u", "pl.e", "pl.u")) +
+  ggtitle("Mean scores per condition") +
+  labs(x = "condition", y = "score", fill = "number") +
+	theme(axis.title.x = element_text(vjust = -0.4)) +
+	theme(axis.title.y = element_text(vjust = 2)) +
+  theme(plot.title = element_text(hjust = 0.5, vjust = 1))
+
+```
+```{r}
+require(patchwork)
+```
+
+```{r}
+
+sg_e <- judgments %>%
+  filter(plurality_type == "sg", reading_type == "e") %>%
+  group_by(value) %>%
+  count()
+
+sg_u <- judgments %>%
+  filter(plurality_type == "sg", reading_type == "u") %>%
+  group_by(value) %>%
+  count()
+
+pl_e <- judgments %>%
+  filter(plurality_type == "pl", reading_type == "e") %>%
+  group_by(value) %>%
+  count()
+
+pl_u <- judgments %>%
+  filter(plurality_type == "pl", reading_type == "u") %>%
+  group_by(value) %>%
+  count()
+
+
+sg_e_plot <- ggplot(sg_e, aes(x = value, y = n)) +
+  geom_bar(stat = "identity", width = 0.8, fill = "steelblue") +
+  coord_cartesian(ylim = c(0, 150)) +
+  scale_y_continuous(expand = c(0, 0)) +
+  scale_x_discrete(limits = c(1, 2, 3, 4, 5, 6, 7)) +
+  theme(axis.title.y = element_blank()) +
+  labs(x = "score") +
+  ggtitle("full_condition = sg.e") +
+  theme(plot.title = element_text(hjust = 0.5))
+
+sg_u_plot <- ggplot(sg_u, aes(x = value, y = n)) +
+  geom_bar(stat = "identity", width = 0.8, fill = "steelblue") +
+  coord_cartesian(ylim = c(0, 150)) +
+  scale_y_continuous(expand = c(0, 0)) +
+  scale_x_discrete(limits = c(1, 2, 3, 4, 5, 6, 7)) +
+  theme(axis.title.y = element_blank()) +
+  labs(x = "score") +
+  ggtitle("full_condition = sg.u") +
+  theme(plot.title = element_text(hjust = 0.5))
+
+pl_e_plot <- ggplot(pl_e, aes(x = value, y = n)) +
+  geom_bar(stat = "identity", width = 0.8, fill = "darkorange") +
+  coord_cartesian(ylim = c(0, 150)) +
+  scale_y_continuous(expand = c(0, 0)) +
+  scale_x_discrete(limits = c(1, 2, 3, 4, 5, 6, 7)) +
+  theme(axis.title.y = element_blank()) +
+  labs(x = "score") +
+  ggtitle("full_condition = pl.e") +
+  theme(plot.title = element_text(hjust = 0.5))
+
+pl_u_plot <- ggplot(pl_u, aes(x = value, y = n)) +
+  geom_bar(stat = "identity", width = 0.8, fill = "darkorange") +
+  coord_cartesian(ylim = c(0, 150)) +
+  scale_y_continuous(expand = c(0, 0)) +
+  scale_x_discrete(limits = c(1, 2, 3, 4, 5, 6, 7)) +
+  theme(axis.title.y = element_blank()) +
+  labs(x = "score") +
+  ggtitle("full_condition = pl.u") +
+  theme(plot.title = element_text(hjust = 0.5))
+
+sg_e_plot + sg_u_plot + pl_e_plot + pl_u_plot
+
+```
+
